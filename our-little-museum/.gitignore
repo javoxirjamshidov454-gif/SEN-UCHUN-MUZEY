@@ -2,6 +2,8 @@
 .DS_Store
 .env
 data
+!src/data/
+!src/data/**
 dist
 dist/
 node_modules
