@@ -31,6 +31,14 @@ jobs:
         working-directory: ./our-little-museum
         run: npm ci
 
+      - name: Check data files
+        working-directory: ./our-little-museum
+        run: |
+          pwd
+          ls -la src/data/
+          ls -la src/components/MuseumApp.vue
+          git status --short
+
       - name: Build
         working-directory: ./our-little-museum
         run: npm run build
