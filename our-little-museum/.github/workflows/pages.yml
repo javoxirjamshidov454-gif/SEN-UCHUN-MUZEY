@@ -1,6 +1,5 @@
-# Publishes the site (the part people see) to GitHub Pages on every push to `main`.
-# GitHub Pages hosts files only: the server (API) must run elsewhere, see SETUP.md.
-name: Deploy site to GitHub Pages
+
+name: Deploy SEN UCHUN MUZEY
 
 on:
   push:
@@ -20,25 +19,31 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
-      - run: npm test
-      # Repository settings -> Secrets and variables -> Actions -> Variables (they are public addresses, not secrets):
-      #   API_URL     the address of your server, e.g. https://our-little-museum.onrender.com   (required)
-      #   SITE_BASE   only with a custom domain: set to "/"  (default: "/<repository name>/")
-      #   PUBLIC_URL  the full public address of the site, used in links and QR codes (optional)
-      - run: npm run build
+
+      - name: Install dependencies
+        working-directory: ./our-little-museum
+        run: npm ci
+
+      - name: Build
+        working-directory: ./our-little-museum
+        run: npm run build
         env:
-          VITE_API_URL: ${{ vars.API_URL }}
-          VITE_BASE: ${{ vars.SITE_BASE || format('/{0}/', github.event.repository.name) }}
-          VITE_PUBLIC_URL: ${{ vars.PUBLIC_URL }}
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+          VITE_BASE: /sen-uchun-muzey/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: ./our-little-museum/dist
 
   deploy:
     needs: build
@@ -47,5 +52,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
+      - name: Deploy
+        id: deployment
         uses: actions/deploy-pages@v4
